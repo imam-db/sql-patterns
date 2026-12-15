@@ -4,7 +4,7 @@
 -- Difficulty: Hard
 -- Dialect: PostgreSQL
 -- Patterns: aggregation, offset, dates
--- Note: Sum spend per product and year, LAG for the previous year's spend, then compute percent change (bug: LAG has no ORDER BY, so ordering is not guaranteed).
+-- Note: Sum spend per product and year, LAG ordered by year for last year's spend, then the percent change.
 
 WITH product_yearly AS
 (
@@ -14,17 +14,16 @@ WITH product_yearly AS
   FROM user_transactions
   GROUP BY product_id,
     EXTRACT(YEAR FROM transaction_date)
-  ORDER BY product_id,
-    yr
 ), product_curr_prev AS
 (
   SELECT py.*,
-    LAG(curr_year_spend) OVER(PARTITION BY product_id) AS prev_year_spend
+    LAG(curr_year_spend) OVER(PARTITION BY product_id ORDER BY yr) AS prev_year_spend
   FROM product_yearly AS py
 )
-SELECT yr as year,
+SELECT yr AS year,
   product_id,
   curr_year_spend,
   prev_year_spend,
-  ROUND((curr_year_spend - prev_year_spend) / prev_year_spend * 100,2) AS yoy_rate
-FROM product_curr_prev;
+  ROUND((curr_year_spend - prev_year_spend) / prev_year_spend * 100, 2) AS yoy_rate
+FROM product_curr_prev
+ORDER BY product_id, yr;

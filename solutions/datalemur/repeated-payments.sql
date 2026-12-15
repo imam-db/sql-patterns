@@ -4,12 +4,14 @@
 -- Difficulty: Hard
 -- Dialect: PostgreSQL
 -- Patterns: offset, dates
--- Note: LAG finds the previous matching payment, EXTRACT(EPOCH) gives the gap in seconds, and a CASE flag counts gaps within 10 minutes (bug: LAG has no ORDER BY, so ordering is not guaranteed).
+-- Note: LAG ordered by time finds the previous payment with the same merchant, card and amount, then count gaps of at most 10 minutes.
 
 WITH cte AS
 (
-  SELECT * ,
-    LAG(transaction_timestamp) OVER(PARTITION BY merchant_id, credit_card_id, amount) AS time_lag
+  SELECT *,
+    LAG(transaction_timestamp) OVER(
+      PARTITION BY merchant_id, credit_card_id, amount
+      ORDER BY transaction_timestamp) AS time_lag
   FROM transactions
 ),
 cte2 AS

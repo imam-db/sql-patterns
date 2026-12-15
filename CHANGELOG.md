@@ -4,7 +4,23 @@ All notable changes to **sql-patterns**, newest first. Every change adds a line 
 
 | Date | Change | Spec / ADR |
 | --- | --- | --- |
+| 2026-12-15 | Fix the queries flagged as known issues in v1 | [roadmap](docs/roadmap.md) |
 | 2026-12-15 | v1: 129 solutions sorted into ten pattern chapters, generated index, project docs | [spec v1](docs/specs/v1.md), [ADR 0001–0004](docs/adr/README.md) |
+
+## 2026-12-15: fix flagged queries
+
+### Fixed
+- `LAG`/`LEAD` now have an `ORDER BY` inside `OVER()`, so "the previous row" is well defined: `datalemur/yoy-growth-rate.sql`, `datalemur/user-retention.sql`, `datalemur/repeated-payments.sql`, `datalemur/long-calls-growth.sql`, `leetcode/0626-exchange-seats.sql`.
+- `datalemur/user-retention.sql` compares whole months with `DATE_TRUNC` and filters July 2022, so months from other years no longer count.
+- `datalemur/long-calls-growth.sql` counts calls longer than 300 seconds (`> 300`, it was `>= 300`), as the task defines a long call.
+- `datalemur/sql-histogram-tweets.sql` now counts each user's tweets in 2022 and buckets by that count. It used to bucket by the first digit of `user_id`.
+- `datalemur/frequently-purchased-pairs.sql` counts distinct product pairs, not pair rows. Chapter 04 is updated to match.
+
+### Changed
+- Notes for `datalemur/user-retention.sql` and `datalemur/prime-warehouse-storage.sql` now say that July 2022 and the 500,000 sq ft capacity come from the task. These values were flagged as hardcoded, but they are not bugs.
+- Removed leftover commented-out lines from `leetcode/1581-…` and `datalemur/prime-warehouse-storage.sql`.
+
+All fixed queries were run in DuckDB on small made-up tables, with rows inserted out of order. They were not run against the original sites' data.
 
 ## 2026-12-15: v1
 

@@ -3,15 +3,20 @@
 -- Link: https://datalemur.com/questions/sql-histogram-tweets
 -- Difficulty: Easy
 -- Dialect: PostgreSQL
--- Patterns: aggregation
--- Note: COUNT DISTINCT users per bucket (bug: buckets by the first digit of user_id, not by each user's tweet count).
+-- Patterns: aggregation, cte
+-- Note: Count tweets per user in 2022 in a CTE, then group users by that count to build the histogram.
 
-WITH twt_bucket AS
+WITH tweets_per_user AS
 (
-SELECT user_id, LEFT(user_id::TEXT,1) AS left_1
-FROM tweets
+  SELECT user_id,
+    COUNT(tweet_id) AS tweet_count
+  FROM tweets
+  WHERE tweet_date >= '2022-01-01'
+    AND tweet_date < '2023-01-01'
+  GROUP BY user_id
 )
-SELECT left_1 AS tweet_bucket,
-    COUNT(DISTINCT user_id) AS users_num
-FROM twt_bucket
-GROUP BY left_1;
+SELECT tweet_count AS tweet_bucket,
+  COUNT(user_id) AS users_num
+FROM tweets_per_user
+GROUP BY tweet_count
+ORDER BY tweet_bucket;

@@ -4,28 +4,28 @@
 -- Difficulty: Hard
 -- Dialect: PostgreSQL
 -- Patterns: aggregation, offset, dates
--- Note: Count long calls per year and month, then use LAG for last month's count and compute growth (bug: LAG has no ORDER BY, so row order is not guaranteed).
+-- Note: Count calls over 300 seconds per month, LAG ordered by year and month for last month's count, then the growth percentage.
 
 WITH cte AS
 (
-  SELECT to_char(call_received, 'YYYY') AS yr,
+  SELECT EXTRACT(YEAR FROM call_received) AS yr,
     EXTRACT(MONTH FROM call_received) AS mth,
     COUNT(policy_holder_id) AS total
   FROM callers
-  WHERE call_duration_secs >= 300
-  GROUP BY to_char(call_received, 'YYYY'),
+  WHERE call_duration_secs > 300
+  GROUP BY EXTRACT(YEAR FROM call_received),
     EXTRACT(MONTH FROM call_received)
-  ORDER BY yr, mth
 ),
 next_cte AS
 (
   SELECT yr,
     mth,
     total AS currentval,
-    LAG(total) OVER() AS prevval
+    LAG(total) OVER(ORDER BY yr, mth) AS prevval
   FROM cte
 )
 SELECT yr,
   mth,
-  ROUND((currentval-prevval)::DECIMAL/prevval * 100,1) AS pct
-FROM next_cte;
+  ROUND((currentval - prevval)::DECIMAL / prevval * 100, 1) AS pct
+FROM next_cte
+ORDER BY yr, mth;

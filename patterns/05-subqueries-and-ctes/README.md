@@ -187,10 +187,11 @@ Solution file: [supercloud-customer.sql](../../solutions/datalemur/supercloud-cu
 ## Practice
 
 <!-- practice:start -->
-24 problems in this collection use this pattern.
+25 problems in this collection use this pattern.
 
 | Problem | Source | Difficulty | Solution | Note |
 | --- | --- | --- | --- | --- |
+| [Histogram of Tweets](https://datalemur.com/questions/sql-histogram-tweets) | DataLemur | Easy | [PostgreSQL](../../solutions/datalemur/sql-histogram-tweets.sql) | Count tweets per user in 2022 in a CTE, then group users by that count to build the histogram. |
 | [IBM db2 Product Analytics](https://datalemur.com/questions/sql-ibm-db2-product-analytics) | DataLemur | Easy | [PostgreSQL](../../solutions/datalemur/sql-ibm-db2-product-analytics.sql) | LEFT JOIN employees to their quarter's queries to keep zero-query employees, count unique queries each, then count employees per total. |
 | [Laptop vs. Mobile Viewership](https://datalemur.com/questions/laptop-mobile-viewership) | DataLemur | Easy | [PostgreSQL](../../solutions/datalemur/laptop-mobile-viewership.sql) | Two CTEs count laptop views and non-laptop views separately, then combine them into one row. |
 | [Pharmacy Analytics (Part 2)](https://datalemur.com/questions/non-profitable-drugs) | DataLemur | Easy | [PostgreSQL](../../solutions/datalemur/non-profitable-drugs.sql) | Compute profit per drug with HAVING below zero, then aggregate by manufacturer to count drugs and total loss. |
@@ -211,7 +212,7 @@ Solution file: [supercloud-customer.sql](../../solutions/datalemur/supercloud-cu
 | [Restaurant Growth](https://leetcode.com/problems/restaurant-growth/) | LeetCode 1321 | Medium | [MySQL](../../solutions/leetcode/1321-restaurant-growth.sql) | Total amounts per day in a CTE, then use a RANGE window of 6 preceding days for the moving sum and average, skipping the first 6 days. |
 | [Second Highest Salary](https://leetcode.com/problems/second-highest-salary/) | LeetCode 176 | Medium | [MySQL](../../solutions/leetcode/0176-second-highest-salary.sql) | Dedupe salaries with GROUP BY, number them descending with ROW_NUMBER, then pick rank 2 in a scalar subquery so a missing row gives NULL. |
 | [Department vs. Company Salary](https://datalemur.com/questions/sql-department-company-salary-comparison) | DataLemur | Hard | [PostgreSQL](../../solutions/datalemur/sql-department-company-salary-comparison.sql) | CTEs compute the company and department average pay for one month; CASE labels each department higher, lower or same. |
-| [Maximize Prime Item Inventory](https://datalemur.com/questions/prime-warehouse-storage) | DataLemur | Hard | [PostgreSQL](../../solutions/datalemur/prime-warehouse-storage.sql) | Total footage and item counts per type, fill the warehouse with prime bundles first, then spend leftover space on the other type (capacity is hardcoded). |
+| [Maximize Prime Item Inventory](https://datalemur.com/questions/prime-warehouse-storage) | DataLemur | Hard | [PostgreSQL](../../solutions/datalemur/prime-warehouse-storage.sql) | Total footage and item counts per type, fill the 500,000 sq ft warehouse (given by the task) with prime bundles first, then spend the leftover space on non-prime bundles. |
 | [Median Google Search Frequency](https://datalemur.com/questions/median-search-freq) | DataLemur | Hard | [PostgreSQL](../../solutions/datalemur/median-search-freq.sql) | Expand each value into one row per user with generate_series, then take PERCENTILE_CONT(0.5) for the median. |
 | [Department Top Three Salaries](https://leetcode.com/problems/department-top-three-salaries/) | LeetCode 185 | Hard | [MySQL](../../solutions/leetcode/0185-department-top-three-salaries.sql) | Number distinct salaries per department with ROW_NUMBER in a derived table, keep numbers 1-3, and join back to get employee names. |
 | [Human Traffic of Stadium](https://leetcode.com/problems/human-traffic-of-stadium/) | LeetCode 601 | Hard | [MySQL](../../solutions/leetcode/0601-human-traffic-of-stadium.sql) | Gaps-and-islands: subtract ROW_NUMBER from id so consecutive ids share a group key, then keep groups with at least 3 rows. |
