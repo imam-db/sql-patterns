@@ -4,7 +4,7 @@
 -- Difficulty: Hard
 -- Dialect: PostgreSQL
 -- Patterns: aggregation, cte
--- Note: Total footage and item counts per type, fill the warehouse with prime bundles first, then spend leftover space on the other type (capacity is hardcoded).
+-- Note: Total footage and item counts per type, fill the 500,000 sq ft warehouse (given by the task) with prime bundles first, then spend the leftover space on non-prime bundles.
 
 WITH item_type_squarefootage AS
 (
@@ -23,7 +23,6 @@ WITH item_type_squarefootage AS
     FLOOR(500000 / sum_square_footage) * total_item AS item_count,
     total_item
   FROM item_type_squarefootage
-  -- WHERE item_type = 'prime_eligible'
 ), not_prime AS
 (
 SELECT

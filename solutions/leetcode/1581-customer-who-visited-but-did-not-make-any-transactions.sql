@@ -4,7 +4,7 @@
 -- Difficulty: Easy
 -- Dialect: MySQL
 -- Patterns: aggregation, anti-join
--- Note: LEFT JOIN visits to transactions, flag visits without a match with CASE in a CTE, then SUM flags per customer (trailing commented-out lines remain).
+-- Note: LEFT JOIN visits to transactions, flag visits without a match with CASE in a CTE, then count them per customer.
 
 WITH cte AS
 (
@@ -19,7 +19,4 @@ SELECT customer_id,
     SUM(num_notrans) AS count_no_trans
 FROM cte
 WHERE num_notrans = 1
-GROUP BY customer_id
-
--- WHERE v.customer_id = 54
--- GROUP BY v.customer_id;
+GROUP BY customer_id;

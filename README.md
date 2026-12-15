@@ -27,7 +27,7 @@ your query against the real data.
 | 02 | [CASE: conditional logic and pivoting](patterns/02-case/README.md) | 23 |
 | 03 | [Anti-joins: finding what's missing](patterns/03-anti-joins/README.md) | 9 |
 | 04 | [Self-joins: comparing rows of one table](patterns/04-self-joins/README.md) | 10 |
-| 05 | [Subqueries and CTEs: one step at a time](patterns/05-subqueries-and-ctes/README.md) | 24 |
+| 05 | [Subqueries and CTEs: one step at a time](patterns/05-subqueries-and-ctes/README.md) | 25 |
 | 06 | [Ranking windows: top-N per group](patterns/06-ranking-windows/README.md) | 17 |
 | 07 | [LAG and LEAD: compare with the previous row](patterns/07-lag-lead/README.md) | 9 |
 | 08 | [Running totals and moving averages](patterns/08-running-totals/README.md) | 3 |

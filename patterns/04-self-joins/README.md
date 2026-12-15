@@ -140,33 +140,33 @@ Solution file: [0570-managers-with-at-least-5-direct-reports.sql](../../solution
 
 ### [Frequently Purchased Pairs](https://datalemur.com/questions/frequently-purchased-pairs) (DataLemur, Medium)
 
-Using a transactions table and a products table, count how many product pairs were bought together in the same transaction.
+Using a transactions table and a products table, count how many different product pairs were bought together in the same transaction.
 
-1. A CTE joins each transaction line to its product so the names are available.
+1. A CTE joins each transaction line to its product, so only known products are paired.
 2. Self-join the CTE on `p1.transaction_id = p2.transaction_id`, so we only pair items from the same basket.
 3. The extra condition `p1.product_id < p2.product_id` removes pairing an item with itself and keeps each pair in one order only.
-4. `COUNT(*)` counts the resulting pairs.
+4. `COUNT(DISTINCT (p1.product_id, p2.product_id))` counts each pair once, even when many baskets contain it.
 
 ```sql
 WITH purchase_info AS (
   SELECT
     transactions.product_id,
-    transactions.transaction_id,
-    products.product_name
+    transactions.transaction_id
   FROM transactions
   INNER JOIN products
-  	ON transactions.product_id = products.product_id
+    ON transactions.product_id = products.product_id
 )
 
-SELECT COUNT(*) AS combo_num
+SELECT COUNT(DISTINCT (p1.product_id, p2.product_id)) AS combo_num
 FROM purchase_info AS p1
 INNER JOIN purchase_info AS p2
   ON p1.transaction_id = p2.transaction_id
   AND p1.product_id < p2.product_id;
 ```
 
-The `<` trick is the part to remember. Note that this query counts pair rows across all transactions, so the same two
-products bought together twice are counted twice. Read the original statement to see whether it wants that or distinct pairs.
+The `<` trick is the part to remember. The `DISTINCT` matters too: with plain `COUNT(*)`, two baskets that both hold
+apel and pisang would count as two combinations instead of one. Counting a row value with `COUNT(DISTINCT (a, b))` is
+PostgreSQL syntax. In MySQL, write `COUNT(DISTINCT a, b)` instead.
 
 Solution file: [frequently-purchased-pairs.sql](../../solutions/datalemur/frequently-purchased-pairs.sql)
 
@@ -182,7 +182,7 @@ Solution file: [frequently-purchased-pairs.sql](../../solutions/datalemur/freque
 | [Rising Temperature](https://leetcode.com/problems/rising-temperature/) | LeetCode 197 | Easy | [MySQL](../../solutions/leetcode/0197-rising-temperature.sql) | Self-join the table on a one-day DATEDIFF and compare the two temperature values. |
 | [The Number of Employees Which Report to Each Employee](https://leetcode.com/problems/the-number-of-employees-which-report-to-each-employee/) | LeetCode 1731 | Easy | [MySQL](../../solutions/leetcode/1731-the-number-of-employees-which-report-to-each-employee.sql) | Self-join employees to their manager, GROUP BY manager, and use COUNT with a rounded AVG of age. |
 | [FAANG Stock Min-Max (Part 1)](https://datalemur.com/questions/sql-bloomberg-stock-min-max-1) | DataLemur | Medium | [PostgreSQL](../../solutions/datalemur/sql-bloomberg-stock-min-max-1.sql) | Rank prices ascending and descending per ticker, then self-join the ranked CTE to pair the top rank with the bottom rank. |
-| [Frequently Purchased Pairs](https://datalemur.com/questions/frequently-purchased-pairs) | DataLemur | Medium | [PostgreSQL](../../solutions/datalemur/frequently-purchased-pairs.sql) | Self-join the transaction items on the same transaction with p1.product_id < p2.product_id to count each pair once. |
+| [Frequently Purchased Pairs](https://datalemur.com/questions/frequently-purchased-pairs) | DataLemur | Medium | [PostgreSQL](../../solutions/datalemur/frequently-purchased-pairs.sql) | Self-join items on the same transaction with p1.product_id < p2.product_id, then count distinct product pairs. |
 | [International Call Percentage](https://datalemur.com/questions/international-call-percentage) | DataLemur | Medium | [PostgreSQL](../../solutions/datalemur/international-call-percentage.sql) | Join phone_info twice (caller and receiver), flag country mismatches with CASE, and AVG the flag as a percentage. |
 | [Managers with at Least 5 Direct Reports](https://leetcode.com/problems/managers-with-at-least-5-direct-reports/) | LeetCode 570 | Medium | [MySQL](../../solutions/leetcode/0570-managers-with-at-least-5-direct-reports.sql) | Self-join employees to their manager, GROUP BY the manager, and keep those with HAVING COUNT of at least 5. |
 | [Tree Node](https://leetcode.com/problems/tree-node/) | LeetCode 608 | Medium | [MySQL](../../solutions/leetcode/0608-tree-node.sql) | LEFT self-join on parent id, GROUP BY node, and use CASE over COUNTs of parent and child links to label the node type. |
